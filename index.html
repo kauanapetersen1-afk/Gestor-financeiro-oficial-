@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Financeiro Moderno</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .transition-custom { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        /* Scrollbar customizada */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f8fafc; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-10">
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                    <i class="fa-solid fa-wallet text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Finanças<span class="text-indigo-600">App</span></h1>
+                    <p class="text-xs text-slate-500 font-medium">Gestão Inteligente</p>
+                </div>
+            </div>
+            <button onclick="clearAll()" class="text-sm px-4 py-2 bg-white border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-custom font-medium shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-trash-can"></i> Limpar Dados
+            </button>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-custom">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Entradas</span>
+                </div>
+                <h2 class="text-3xl font-bold text-emerald-500" id="incomeDisplay">R$ 0,00</h2>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-custom">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Saídas</span>
+                </div>
+                <h2 class="text-3xl font-bold text-rose-500" id="expenseDisplay">R$ 0,00</h2>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-6 shadow-xl shadow-indigo-200 flex flex-col justify-between text-white relative overflow-hidden group">
+                <div class="absolute -right-6 -top-6 opacity-10 group-hover:scale-110 transition-custom duration-500">
+                    <i class="fa-solid fa-coins text-9xl"></i>
+                </div>
+                <div class="relative z-10 flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-indigo-200 uppercase tracking-wider">Saldo Atual</span>
+                </div>
+                <h2 class="relative z-10 text-4xl font-bold tracking-tight" id="balanceDisplay">R$ 0,00</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-plus-circle text-indigo-500"></i> Nova Transação
+                    </h3>
+                    <form id="transactionForm" class="space-y-5">
+                        
+                        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-1 rounded-2xl">
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="type" value="income" checked class="peer sr-only">
+                                <div class="text-center py-2.5 rounded-xl text-sm font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-emerald-600 peer-checked:shadow-sm transition-custom">
+                                    Entrada
+                                </div>
+                            </label>
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="type" value="expense" class="peer sr-only">
+                                <div class="text-center py-2.5 rounded-xl text-sm font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-rose-600 peer-checked:shadow-sm transition-custom">
+                                    Saída
+                                </div>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Descrição</label>
+                            <input type="text" id="descInput" required placeholder="Ex: Salário, Mercado, Aluguel..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-custom bg-slate-50 focus:bg-white text-sm font-medium text-slate-700">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Valor (R$)</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-medium text-sm">R$</span>
+                                <input type="number" id="amountInput" required step="0.01" min="0.01" placeholder="0,00" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-custom bg-slate-50 focus:bg-white text-sm font-bold text-slate-700">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 px-4 rounded-xl transition-custom shadow-lg shadow-indigo-200 flex justify-center items-center gap-2 active:scale-95">
+                            Registrar Valor
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-gradient-to-br from-[#009EE3] to-[#007EB5] rounded-3xl p-6 shadow-md shadow-blue-200 text-center text-white relative overflow-hidden group">
+                    <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-custom duration-500">
+                        <i class="fa-solid fa-hand-holding-heart text-8xl"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <h3 class="text-lg font-bold mb-2">Gosta do nosso app?</h3>
+                        <p class="text-sm text-blue-100 mb-5 font-medium">Apoie nosso projeto para continuarmos trazendo melhorias e novas funções!</p>
+                        <a href="https://mpago.la/27pDXTV" target="_blank" rel="noopener noreferrer" class="w-full bg-white text-[#009EE3] hover:bg-slate-50 font-bold py-3.5 px-4 rounded-xl transition-custom shadow-sm flex justify-center items-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-handshake-angle text-lg"></i> Apoiar via Mercado Pago
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-full flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> Histórico Recente
+                        </h3>
+                    </div>
+                    
+                    <div class="overflow-y-auto flex-1 max-h-[500px] custom-scroll pr-2">
+                        <ul id="transactionList" class="space-y-3">
+                            </ul>
+                        
+                        <div id="emptyState" class="text-center py-16 text-slate-400 hidden">
+                            <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa-solid fa-receipt text-4xl text-slate-300"></i>
+                            </div>
+                            <p class="font-semibold text-slate-600">Nenhuma movimentação</p>
+                            <p class="text-sm mt-1">Seus registros aparecerão aqui.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Carrega dados salvos no navegador (LocalStorage) ou cria um array vazio
+        let transactions = JSON.parse(localStorage.getItem('app_financeiro_dados')) || [];
+
+        // Mapeamento de Elementos do HTML
+        const form = document.getElementById('transactionForm');
+        const descInput = document.getElementById('descInput');
+        const amountInput = document.getElementById('amountInput');
+        const list = document.getElementById('transactionList');
+        const emptyState = document.getElementById('emptyState');
+        
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const incomeDisplay = document.getElementById('incomeDisplay');
+        const expenseDisplay = document.getElementById('expenseDisplay');
+
+        // Função para formatar valores para Moeda Brasileira (R$)
+        const formatCurrency = (value) => {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        };
+
+        // Função para formatar data e hora
+        const getFormattedDate = () => {
+            const now = new Date();
+            return new Intl.DateTimeFormat('pt-BR', { 
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            }).format(now);
+        };
+
+        // Atualiza os Valores do Dashboard
+        const updateDashboard = () => {
+            const income = transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + t.amount, 0);
+            const total = income - expense;
+
+            balanceDisplay.textContent = formatCurrency(total);
+            incomeDisplay.textContent = formatCurrency(income);
+            expenseDisplay.textContent = formatCurrency(expense);
+        };
+
+        // Remove uma transação específica
+        const removeTransaction = (id) => {
+            transactions = transactions.filter(t => t.id !== id);
+            updateUI();
+        };
+
+        // Renderiza a lista de transações no HTML
+        const renderList = () => {
+            list.innerHTML = ''; // Limpa a lista atual
+            
+            if (transactions.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                // Clona o array e inverte para mostrar os mais novos no topo
+                const reversed = [...transactions].reverse();
+
+                reversed.forEach(t => {
+                    const isIncome = t.type === 'income';
+                    const sign = isIncome ? '+' : '-';
+                    const colorClass = isIncome ? 'text-emerald-500' : 'text-rose-500';
+                    const bgClass = isIncome ? 'bg-emerald-50' : 'bg-rose-50';
+                    const icon = isIncome ? 'fa-arrow-up' : 'fa-arrow-down';
+
+                    const li = document.createElement('li');
+                    li.classList.add('p-4', 'bg-slate-50', 'rounded-2xl', 'flex', 'items-center', 'justify-between', 'group', 'hover:bg-slate-100', 'transition-custom', 'border', 'border-slate-100');
+
+                    li.innerHTML = `
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl ${bgClass} ${colorClass} flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid ${icon}"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">${t.desc}</p>
+                                <p class="text-xs font-medium text-slate-400 mt-0.5">${t.date}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="font-bold ${colorClass}">${sign} ${formatCurrency(t.amount)}</span>
+                            <button onclick="removeTransaction(${t.id})" class="w-8 h-8 rounded-lg bg-white text-slate-400 border border-slate-200 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50 transition-custom flex items-center justify-center focus:outline-none opacity-100 md:opacity-0 md:group-hover:opacity-100 shadow-sm">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(li);
+                });
+            }
+        };
+
+        // Função que limpa todos os dados
+        window.clearAll = () => {
+            if (transactions.length > 0 && confirm('Atenção: Isso apagará todo o seu histórico financeiro. Deseja continuar?')) {
+                transactions = [];
+                updateUI();
+            }
+        };
+
+        // Função principal que atualiza tela e salva no navegador
+        const updateUI = () => {
+            renderList();
+            updateDashboard();
+            localStorage.setItem('app_financeiro_dados', JSON.stringify(transactions));
+        };
+
+        // Escuta o evento de envio do formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const desc = descInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const type = document.querySelector('input[name="type"]:checked').value;
+
+            if (!desc || isNaN(amount) || amount <= 0) {
+                alert('Preencha uma descrição válida e um valor maior que zero.');
+                return;
+            }
+
+            // Cria o objeto da nova transação
+            const newTransaction = {
+                id: Date.now(), // Gera um ID único baseado no tempo
+                desc,
+                amount,
+                type,
+                date: getFormattedDate()
+            };
+
+            // Adiciona na lista
+            transactions.push(newTransaction);
+            
+            // Limpa os campos do formulário
+            descInput.value = '';
+            amountInput.value = '';
+            descInput.focus(); // Retorna o cursor para a descrição
+
+            // Atualiza a tela
+            updateUI();
+        });
+
+        // Inicia o aplicativo na primeira vez que abre
+        updateUI();
+    </script>
+</body>
+</html>
